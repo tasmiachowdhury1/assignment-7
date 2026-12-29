@@ -1,38 +1,40 @@
-"use client"
-import React from 'react';
-import { useEffect, useState } from "react";
+"use client";
+import React from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+    LogOut,
+    Save,
+    UserRound,
+    Mail,
+    ShieldCheck,
+    UserRoundPlus,
+} from "lucide-react";
 import { authClient, useSession } from "@/app/lib/auth-client";
+
 function Skeleton() {
     return (
-        <main className="min-h-[70vh] animate-pulse bg-[#f0f5f0] px-4 py-12">
-            <div className="mx-auto max-w-2xl">
-                <div className="mb-6 space-y-3">
-                    <div className="h-8 w-48 rounded bg-(--muted)" />
-                    <div className="h-4 w-64 max-w-full rounded bg-(--muted)" />
+        <main className="container-x py-12">
+            <div className="mx-auto max-w-2xl space-y-6">
+                <div className="space-y-3">
+                    <div className="skel h-8 w-48" />
+                    <div className="skel h-4 w-64 max-w-full" />
                 </div>
 
-                <section className="mb-5 flex items-center gap-4 rounded-2xl border border-(--border) bg-white p-5">
-                    <div className="h-16 w-16 shrink-0 rounded-2xl bg-(--muted)" />
-
+                <div className="card flex items-center gap-4 p-5">
+                    <div className="skel h-16 w-16 rounded-2xl" />
                     <div className="flex-1 space-y-2">
-                        <div className="h-5 w-36 rounded bg-(--muted)" />
-                        <div className="h-4 w-48 max-w-full rounded bg-(--muted)" />
+                        <div className="skel h-5 w-36" />
+                        <div className="skel h-4 w-48 max-w-full" />
                     </div>
+                    <div className="skel h-10 w-24 rounded-xl" />
+                </div>
 
-                    <div className="h-10 w-24 rounded-lg bg-(--muted)" />
-                </section>
-
-                <section className="space-y-5 rounded-2xl border border-(--border) bg-white p-6">
-                    <div className="h-6 w-20 rounded bg-(--muted)" />
-
-                    <div className="space-y-2">
-                        <div className="h-4 w-12 rounded bg-(--muted)" />
-                        <div className="h-12 w-full rounded-lg bg-(--muted)" />
-                    </div>
-
-                    <div className="h-12 w-full rounded-lg bg-(--muted)" />
-                </section>
+                <div className="card space-y-5 p-6">
+                    <div className="skel h-6 w-20" />
+                    <div className="skel h-12 w-full rounded-xl" />
+                    <div className="skel h-12 w-full rounded-xl" />
+                </div>
             </div>
         </main>
     );
@@ -41,16 +43,14 @@ function Skeleton() {
 export default function ProfilePage() {
     const router = useRouter();
     const { data: session, isPending, error } = useSession();
-    const [name, setName] = useState("");
+    const [nameDraft, setNameDraft] = useState<string | null>(null);
     const [message, setMessage] = useState("");
     const [saving, setSaving] = useState(false);
     const [signingOut, setSigningOut] = useState(false);
 
-    useEffect(() => {
-        if (session?.user) {
-            setName(session.user.name ?? "");
-        }
-    }, [session?.user?.name]);
+    // fall back to the session name until the user edits the field
+    const name = nameDraft ?? session?.user?.name ?? "";
+
     async function updateProfile(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         if (!name.trim()) {
@@ -64,7 +64,9 @@ export default function ProfilePage() {
                 name: name.trim(),
             });
             if (error) {
-                setMessage(error.message || "প্রোফাইল আপডেট করা যায়নি।");
+                setMessage(
+                    error.message || "প্রোফাইল আপডেট করা যায়নি।"
+                );
             } else {
                 setMessage("প্রোফাইল আপডেট হয়েছে!");
             }
@@ -83,7 +85,9 @@ export default function ProfilePage() {
             const { error } = await authClient.signOut();
 
             if (error) {
-                setMessage(error.message || "সাইন আউট করা যায়নি।");
+                setMessage(
+                    error.message || "সাইন আউট করা যায়নি।"
+                );
                 return;
             }
 
@@ -103,19 +107,30 @@ export default function ProfilePage() {
 
     if (error) {
         return (
-            <main className="p-10 text-center">
-                সেশন লোড করা যায়নি। আবার চেষ্টা করুন।
+            <main className="container-x py-16 text-center">
+                <p className="text-(--muted)">
+                    সেশন লোড করা যায়নি। আবার চেষ্টা করুন।
+                </p>
             </main>
         );
     }
 
     if (!session) {
         return (
-            <main className="flex min-h-[50vh] flex-col items-center justify-center gap-4 p-6">
-                <h1 className="text-2xl text-(--primary-light) font-bold">প্রথমে সাইন ইন করুন</h1>
+            <main className="container-x flex min-h-[55vh] flex-col items-center justify-center gap-5 py-16 text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-(--primary-lighter) text-(--primary-light)">
+                    <UserRoundPlus size={30} />
+                </span>
+                <h1 className="text-2xl font-extrabold">
+                    প্রথমে সাইন ইন করুন
+                </h1>
+                <p className="max-w-sm text-sm text-(--muted)">
+                    প্রোফাইল দেখতে ও নাম আপডেট করতে অ্যাকাউন্টে
+                    সাইন ইন করুন।
+                </p>
                 <button
                     onClick={() => router.push("/sign-in")}
-                    className="rounded-lg bg-(--primary) px-5 py-3 font-semibold text-white cursor-pointer"
+                    className="btn btn-primary"
                 >
                     সাইন ইন
                 </button>
@@ -124,75 +139,113 @@ export default function ProfilePage() {
     }
 
     const user = session.user;
-    const initial = (user.name || user.email || "U").charAt(0).toUpperCase();
+    const initial = (
+        user.name || user.email || "U"
+    ).charAt(0).toUpperCase();
 
     return (
-        <main className="min-h-[70vh] bg-[#f0f5f0] px-4 py-12">
+        <main className="container-x py-12">
             <div className="mx-auto max-w-2xl">
                 <header className="mb-6">
-                    <h1 className="text-2xl font-bold">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-(--primary-lighter) px-4 py-2 text-sm font-semibold text-(--primary)">
+                        <UserRound size={15} />
+                        অ্যাকাউন্ট
+                    </span>
+                    <h1 className="mt-4 text-3xl font-extrabold tracking-tight">
                         আমার প্রোফাইল
                     </h1>
                     <p className="mt-1 text-sm text-(--muted)">
-                        আপনার অ্যাকাউন্টের তথ্য এখানে দেখুন।
+                        আপনার অ্যাকাউন্টের তথ্য এখানে দেখুন ও
+                        আপডেট করুন।
                     </p>
                 </header>
 
-                <section className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl border border-(--border) bg-white p-5">
+                <section className="card-soft flex flex-wrap items-center gap-4 p-5 sm:p-6">
                     {user.image ? (
                         <img
                             src={user.image}
-                            alt="Profile"
-                            className="h-16 w-16 rounded-2xl object-cover"
+                            alt="প্রোফাইল"
+                            className="h-16 w-16 rounded-2xl object-cover ring-2 ring-(--border)"
                         />
                     ) : (
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-(--primary-light) text-2xl font-bold text-white">
+                        <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-(--primary-light) to-(--primary) text-2xl font-extrabold text-white">
                             {initial}
-                        </div>
+                        </span>
                     )}
 
                     <div className="min-w-0 flex-1">
-                        <h2 className="text-lg font-semibold">
+                        <h2 className="truncate text-lg font-bold">
                             {user.name || "ব্যবহারকারী"}
                         </h2>
-                        <p className="break-all text-sm text-(--muted)">{user.email}</p>
+                        <p className="flex items-center gap-1.5 break-all text-sm text-(--muted)">
+                            <Mail size={14} className="shrink-0" />
+                            {user.email}
+                        </p>
                     </div>
 
                     <button
                         type="button"
                         onClick={handleSignOut}
                         disabled={signingOut}
-                        className="rounded-lg border border-(--price-hike-light) px-4 py-2 text-sm font-medium text-(--price-hike) hover:bg-(price-hike-light) disabled:opacity-60"
+                        className="btn btn-danger-soft px-4 py-2.5 text-sm"
                     >
-                        {signingOut ? "অপেক্ষা করুন..." : "↪ সাইন আউট"}
+                        <LogOut size={16} />
+                        {signingOut ? "অপেক্ষা করুন..." : "সাইন আউট"}
                     </button>
                 </section>
 
-                <section className="rounded-2xl border border-(--border) bg-white p-6">
-                    <h2 className="mb-6 text-lg font-bold text-(--primary-dark)">তথ্য</h2>
+                <section className="card mt-5 p-5 sm:p-6">
+                    <h2 className="flex items-center gap-2 text-lg font-bold">
+                        <ShieldCheck
+                            size={18}
+                            className="text-(--primary-light)"
+                        />
+                        তথ্য
+                    </h2>
 
-                    <form onSubmit={updateProfile} className="space-y-4">
+                    <form
+                        onSubmit={updateProfile}
+                        className="mt-5 space-y-4"
+                    >
                         <div>
-                            <label htmlFor="profile-name" className="mb-2 block text-sm">
+                            <label
+                                htmlFor="profile-name"
+                                className="field-label"
+                            >
                                 নাম
                             </label>
                             <input
                                 id="profile-name"
                                 value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                onChange={(e) =>
+                                    setNameDraft(e.target.value)
+                                }
                                 required
-                                className="w-full rounded-lg border border-[#dfe8df] px-4 py-3 outline-none focus:border-(--primary-light)"
+                                className="field"
+                                placeholder="আপনার নাম"
                             />
                         </div>
+
                         <button
                             type="submit"
                             disabled={saving || !name.trim()}
-                            className="w-full rounded-lg bg-(--primary) px-4 py-3 font-semibold text-white shadow-sm hover:bg-(--primary-light) disabled:opacity-60"
+                            className="btn btn-primary w-full"
                         >
-                            {saving ? "আপডেট হচ্ছে..." : "আপডেট"}
+                            <Save size={17} />
+                            {saving
+                                ? "আপডেট হচ্ছে..."
+                                : "আপডেট করুন"}
                         </button>
                     </form>
 
+                    {message && (
+                        <p
+                            role="status"
+                            className="mt-4 rounded-xl bg-(--surface-2) px-4 py-3 text-center text-sm font-medium text-(--primary-dark)"
+                        >
+                            {message}
+                        </p>
+                    )}
                 </section>
             </div>
         </main>

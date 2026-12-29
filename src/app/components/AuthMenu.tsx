@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LogOut, UserRound, ChevronDown } from "lucide-react";
 import { authClient, useSession } from "@/app/lib/auth-client";
 
 export default function AuthMenu() {
@@ -10,6 +11,7 @@ export default function AuthMenu() {
     const { data: session, isPending } = useSession();
     const [open, setOpen] = useState(false);
     const [signingOut, setSigningOut] = useState(false);
+
     async function handleSignOut() {
         setSigningOut(true);
         try {
@@ -29,34 +31,31 @@ export default function AuthMenu() {
         }
     }
 
-
     if (isPending) {
         return (
             <div
-                className="flex animate-pulse items-center gap-3"
+                className="flex items-center gap-3"
                 aria-label="অ্যাকাউন্ট লোড হচ্ছে"
                 aria-busy="true"
             >
-                <div className="h-9 w-9 rounded-full bg-(--muted)" />
-
-                <div className="h-4 w-16 rounded bg-(--muted)" />
-
-                <div className="h-9 w-9 rounded-lg bg-(--muted)" />
+                <div className="skel h-9 w-9 rounded-full" />
+                <div className="skel hidden h-4 w-16 sm:block" />
             </div>
         );
     }
+
     if (!session) {
         return (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
                 <Link
                     href="/sign-in"
-                    className="rounded-lg px-3 py-2 text-sm font-medium hover:text-(--primary-light)"
+                    className="btn btn-ghost px-4 py-2.5 text-sm"
                 >
                     সাইন ইন
                 </Link>
                 <Link
                     href="/sign-up"
-                    className="rounded-lg bg-(--primary) px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-(--primary-light)"
+                    className="btn btn-primary px-4 py-2.5 text-sm"
                 >
                     সাইন আপ
                 </Link>
@@ -65,7 +64,9 @@ export default function AuthMenu() {
     }
 
     const user = session.user;
-    const initial = (user.name || user.email || "U").charAt(0).toUpperCase();
+    const initial = (
+        user.name || user.email || "U"
+    ).charAt(0).toUpperCase();
 
     return (
         <div className="relative">
@@ -73,59 +74,83 @@ export default function AuthMenu() {
                 type="button"
                 onClick={() => setOpen((previous) => !previous)}
                 aria-expanded={open}
-                aria-label="Account menu"
-                className="flex items-center gap-2 rounded-full p-1.5 hover:bg-gray-100"
+                aria-label="অ্যাকাউন্ট মেনু"
+                className="flex items-center gap-2 rounded-full border border-(--border) bg-white py-1.5 pl-1.5 pr-3 transition hover:border-(--border-strong) hover:bg-(--surface-2)"
             >
                 {user.image ? (
                     <img
                         src={user.image}
                         alt=""
-                        className="h-9 w-9 rounded-full object-cover"
+                        className="h-8 w-8 rounded-full object-cover"
                     />
                 ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-(--primary-light) font-semibold text-white">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-(--primary-light) to-(--primary) text-sm font-bold text-white">
                         {initial}
                     </span>
                 )}
 
-                <span className="max-w-28 truncate text-sm font-medium">
+                <span className="hidden max-w-28 truncate text-sm font-semibold sm:block">
                     {user.name || "ব্যবহারকারী"}
                 </span>
-                <span className="text-xs text-(--muted)">▾</span>
+                <ChevronDown
+                    size={15}
+                    className={`text-(--muted) transition-transform ${open ? "rotate-180" : ""}`}
+                />
             </button>
 
             {open && (
                 <>
                     <button
                         type="button"
-                        aria-label="Close account menu"
+                        aria-label="মেনু বন্ধ করুন"
                         className="fixed inset-0 z-40 cursor-default"
                         onClick={() => setOpen(false)}
                     />
 
-                    <div className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-(--border) bg-white p-4 shadow-lg">
-                        <p className="truncate font-semibold text-(--primary)">
-                            {user.name || "ব্যবহারকারী"}
-                        </p>
-                        <p className="mb-4 truncate text-sm text-(--muted)">
-                            {user.email}
-                        </p>
+                    <div className="fade-up absolute right-0 z-50 mt-3 w-64 origin-top-right overflow-hidden rounded-2xl border border-(--border) bg-white p-2 shadow-[var(--shadow-lg)]">
+                        <div className="flex items-center gap-3 px-2 py-3">
+                            {user.image ? (
+                                <img
+                                    src={user.image}
+                                    alt=""
+                                    className="h-10 w-10 rounded-full object-cover"
+                                />
+                            ) : (
+                                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-(--primary-light) to-(--primary) font-bold text-white">
+                                    {initial}
+                                </span>
+                            )}
+                            <div className="min-w-0">
+                                <p className="truncate text-sm font-bold text-(--foreground)">
+                                    {user.name || "ব্যবহারকারী"}
+                                </p>
+                                <p className="truncate text-xs text-(--muted)">
+                                    {user.email}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="border-t border-(--border)" />
 
                         <Link
                             href="/profile"
                             onClick={() => setOpen(false)}
-                            className="block rounded-lg px-2 py-2 text-sm hover:bg-green-50"
+                            className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-(--foreground) transition hover:bg-(--primary-lighter) hover:text-(--primary-dark)"
                         >
-                            👤 আমার প্রোফাইল
+                            <UserRound size={16} />
+                            আমার প্রোফাইল
                         </Link>
 
                         <button
                             type="button"
                             onClick={handleSignOut}
                             disabled={signingOut}
-                            className="mt-1 w-full rounded-lg px-2 py-2 text-left text-sm text-(--price-hike) hover:bg-(--price-hike-light) disabled:opacity-60"
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-(--price-hike) transition hover:bg-(--price-hike-light) disabled:opacity-60"
                         >
-                            ↪ {signingOut ? "অপেক্ষা করুন..." : "সাইন আউট"}
+                            <LogOut size={16} />
+                            {signingOut
+                                ? "অপেক্ষা করুন..."
+                                : "সাইন আউট"}
                         </button>
                     </div>
                 </>

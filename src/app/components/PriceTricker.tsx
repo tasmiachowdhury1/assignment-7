@@ -1,71 +1,94 @@
-"use client"
-import React from "react"
-import { useEffect, useState } from "react"
+"use client";
+import React from "react";
+import { useEffect, useState } from "react";
+import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+
 type Product = {
-    id: number
-    nameBn: string
-    image: string
-    unit: string
-    today: number
+    id: number;
+    nameBn: string;
+    image: string;
+    unit: string;
+    today: number;
     change: {
-        dir: "up" | "down"
-        pct: number
-    }
+        dir: "up" | "down";
+        pct: number;
+    };
+};
+
+function TickerItem({ item }: { item: Product }) {
+    const dir = item.change?.dir;
+    const pct = Number(item.change?.pct ?? 0);
+
+    return (
+        <span className="flex items-center gap-1.5 text-sm">
+            <span aria-hidden="true">{item.image}</span>
+            <span className="font-semibold text-(--foreground)">
+                {item.nameBn}
+            </span>
+            <span className="font-bold text-(--primary)">
+                {Number(item.today).toLocaleString("bn-BD")} ৳/
+                {item.unit}
+            </span>
+            <span
+                className={
+                    dir === "up"
+                        ? "badge badge-up"
+                        : dir === "down"
+                            ? "badge badge-down"
+                            : "badge badge-flat"
+                }
+            >
+                {dir === "up" ? (
+                    <TrendingUp size={13} strokeWidth={3} />
+                ) : dir === "down" ? (
+                    <TrendingDown size={13} strokeWidth={3} />
+                ) : (
+                    <Minus size={13} strokeWidth={3} />
+                )}
+                {pct.toLocaleString("bn-BD")}%
+            </span>
+        </span>
+    );
 }
+
 export default function PriceTicker() {
-    const [products, setProducts] = useState<Product[]>([])
+    const [products, setProducts] = useState<Product[]>([]);
+
     useEffect(() => {
         async function fetchProducts() {
             try {
                 const response = await fetch(
                     "https://api.abcz.workers.dev/api/bazardor/products"
-                )
+                );
                 if (!response.ok) {
-                    throw new Error("Failed to fetch products")
+                    throw new Error("Failed to fetch products");
                 }
-                const data = await response.json()
-                setProducts(data)
+                const data = await response.json();
+                setProducts(Array.isArray(data) ? data : []);
             } catch (error) {
-                console.error("Error fetching products:", error)
+                console.error("Error fetching products:", error);
             }
         }
-        fetchProducts()
-    }, [])
-    return (
-        <div className="overflow-hidden border-b border-(--border) bg-white">
-            <div className="flex min-w-max animate-[ticker_60s_linear_infinite] items-center gap-6 py-2.5">
-                {[...products, ...products].map((item, index) => (
-                    <div
-                        key={`${item.id}-${index}`}
-                        className="flex items-center gap-1 text-sm"
-                    >
-                        <span>{item.image}</span>
-                        <span className="font-medium text-(--foreground)">
-                            {item.nameBn}
-                        </span>
+        fetchProducts();
+    }, []);
 
-                        <span className="font-semibold text-(--primary)">
-                            {item.today} টাকা/{item.unit}
-                        </span>
-                        <span
-                            className={
-                                item.change.dir === "up"
-                                    ? "font-semibold text-(--price-hike)"
-                                    : item.change.dir === "down"
-                                        ? "font-semibold text-(--primary-light)"
-                                        : "font-semibold text-(--muted)"
-                            }
-                        >
-                            {item.change.dir === "up"
-                                ? "▲"
-                                : item.change.dir === "down"
-                                    ? "▼"
-                                    : "—"}{" "}
-                            {item.change.pct}%
-                        </span>
-                    </div>
-                ))}
+    return (
+        <div className="relative overflow-hidden border-b border-(--border) bg-gradient-to-r from-(--primary-lighter) via-white to-(--accent-light)">
+            <div className="edge-fade overflow-hidden">
+                <div className="flex min-w-max animate-[ticker_70s_linear_infinite] items-center gap-6 py-2.5 pr-6 hover:[animation-play-state:paused]">
+                    {[...products, ...products].map((item, index) => (
+                        <React.Fragment key={`${item.id}-${index}`}>
+                            {index > 0 && (
+                                <span
+                                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-(--border-strong)"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            <TickerItem item={item} />
+                        </React.Fragment>
+                    ))}
+                </div>
             </div>
         </div>
-    )
+    );
 }

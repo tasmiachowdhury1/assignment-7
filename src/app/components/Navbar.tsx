@@ -1,106 +1,176 @@
-"use client"
-import Link from "next/link"
-import { useEffect, useState } from "react"
-import Image from "next/image"
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { Menu, X, CalendarDays, LayoutGrid } from "lucide-react";
 import AuthMenu from "@/app/components/AuthMenu";
+
 type Category = {
-    id: string
-    slug: string
-    nameBn: string
-    icon: string
-}
+    id: string;
+    slug: string;
+    nameBn: string;
+    icon: string;
+};
+
 function Skeleton() {
     return (
-        <div className="animate-pulse">
-            <div className="flex items-center gap-2 pb-3">
-                {Array.from({ length: 8 }).map((_, index) => (
-                    <div
-                        key={index}
-                        className="h-9 w-20 shrink-0 rounded-full bg-(--muted)"
-                    />
-                ))}
-            </div>
+        <div
+            className="flex items-center gap-2 py-1"
+            aria-hidden="true"
+        >
+            {Array.from({ length: 8 }).map((_, index) => (
+                <div
+                    key={index}
+                    className="skel h-9 w-20 shrink-0 rounded-full"
+                />
+            ))}
         </div>
     );
 }
+
 export default function Navbar() {
-    const [menuOpen, setMenuOpen] = useState(false)
-    const [categories, setCategories] = useState<Category[]>([])
-    const [todaysDate, setTodaysDate] = useState("")
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [todaysDate, setTodaysDate] = useState("");
+    const pathname = usePathname();
+
     useEffect(() => {
-        setTodaysDate(
-            new Intl.DateTimeFormat("bn-BD", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-            }).format(new Date())
-        )
-    }, [])
+        // defer to avoid a server/client clock mismatch during hydration
+        const timer = setTimeout(() => {
+            setTodaysDate(
+                new Intl.DateTimeFormat("bn-BD", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                }).format(new Date())
+            );
+        }, 0);
+
+        return () => clearTimeout(timer);
+    }, []);
+
     useEffect(() => {
         async function fetchCategories() {
             try {
                 const response = await fetch(
-                    "https://openapi.programming-hero.com/api/bazardor/categories")
+                    "https://openapi.programming-hero.com/api/bazardor/categories"
+                );
                 if (!response.ok) {
-                    throw new Error("Failed to fetch categories")
+                    throw new Error("Failed to fetch categories");
                 }
-                const data = await response.json()
-                setCategories(data)
+                const data = await response.json();
+                setCategories(data);
             } catch (error) {
-                console.error("Error fetching categories:", error)
+                console.error("Error fetching categories:", error);
             }
         }
-        fetchCategories()
-    }, [])
+        fetchCategories();
+    }, []);
 
     return (
-        <header className="border-b border-(--border) bg-white">
-            <div className="mx-auto max-w-[1500px] px-4">
+        <header className="sticky top-0 z-50 border-b border-(--border) bg-white/85 backdrop-blur-lg supports-[backdrop-filter]:bg-white/75">
+            <div className="container-x">
                 <div className="flex min-h-20 items-center justify-between gap-4">
-                    <Link href="/" className="flex items-center gap-3">
-                        <Image src="/logo-icon.png" alt="Bazar Dor" width={20}
-                            height={20} />
-                        <div>
-                            <h1 className="text-xl font-bold text-(--primary-light)">
-                                বাজার দর
-                            </h1>
-                            <p className="text-xs text-(--primary-dark)">
-                                {todaysDate}
-                            </p>
-                        </div>
-                    </Link>
-                    <AuthMenu />
-                    <button
-                        type="button"
-                        onClick={() => setMenuOpen(!menuOpen)}
-                        className="rounded-lg p-2 text-(--primary) sm:hidden"
-                        aria-label="Toggle menu"
+                    <Link
+                        href="/"
+                        className="group flex items-center gap-3"
                     >
-                        {menuOpen ? "✕" : "☰"}
-                    </button>
+                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-(--primary-lighter) p-2 ring-1 ring-(--border) transition group-hover:ring-(--primary-light)">
+                            <Image
+                                src="/logo-icon.png"
+                                alt=""
+                                width={24}
+                                height={24}
+                            />
+                        </span>
+                        <span className="leading-tight">
+                            <span className="block text-xl font-extrabold tracking-tight text-(--primary)">
+                                বাজার দর
+                            </span>
+                            <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-(--muted)">
+                                <CalendarDays size={12} />
+                                {todaysDate}
+                            </span>
+                        </span>
+                    </Link>
+
+                    <div className="flex items-center gap-2">
+                        <AuthMenu />
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen(!menuOpen)}
+                            className="rounded-xl border border-(--border) p-2.5 text-(--primary) transition hover:bg-(--primary-lighter) sm:hidden"
+                            aria-label={
+                                menuOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন"
+                            }
+                            aria-expanded={menuOpen}
+                        >
+                            {menuOpen ? (
+                                <X size={20} />
+                            ) : (
+                                <Menu size={20} />
+                            )}
+                        </button>
+                    </div>
                 </div>
-                <div className="border-t border-gray-300">
-                    <nav className="hidden items-center gap-2 pb-3 sm:flex">
+
+                <div className="border-t border-(--border)">
+                    <nav
+                        className="no-scrollbar hidden items-center gap-1.5 overflow-x-auto py-2.5 sm:flex"
+                        aria-label="পণ্যের ক্যাটাগরি"
+                    >
                         {categories.length === 0 ? (
                             <Skeleton />
                         ) : (
-                            categories.map((category) => (
+                            <>
                                 <Link
-                                    key={category.id}
-                                    href={category.slug ? `/category/${category.slug}` : "/"}
-                                    className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-(--muted) hover:bg-(--primary-lighter) hover:text-(--primary)"
+                                    href="/#products"
+                                    data-active={pathname === "/"}
+                                    className="nav-pill"
                                 >
-                                    <span>{category.icon}</span>
-                                    <span>{category.nameBn}</span>
+                                    <LayoutGrid size={15} />
+                                    সব পণ্য
                                 </Link>
-                            ))
+                                {categories.map((category) => (
+                                    <Link
+                                        key={category.id}
+                                        href={
+                                            category.slug
+                                                ? `/category/${category.slug}`
+                                                : "/"
+                                        }
+                                        data-active={
+                                            pathname ===
+                                            `/category/${category.slug}`
+                                        }
+                                        className="nav-pill"
+                                    >
+                                        <span aria-hidden="true">
+                                            {category.icon}
+                                        </span>
+                                        <span>{category.nameBn}</span>
+                                    </Link>
+                                ))}
+                            </>
                         )}
                     </nav>
                 </div>
 
                 {menuOpen && (
-                    <div className="border-t border-(--border) py-4 sm:hidden">
-                        <nav className="flex flex-col gap-2">
+                    <div className="fade-up border-t border-(--border) py-3 sm:hidden">
+                        <nav
+                            className="flex flex-col gap-1"
+                            aria-label="পণ্যের ক্যাটাগরি"
+                        >
+                            <Link
+                                href="/#products"
+                                onClick={() => setMenuOpen(false)}
+                                className="nav-pill"
+                            >
+                                <LayoutGrid size={16} />
+                                সব পণ্য
+                            </Link>
                             {categories.map((category) => (
                                 <Link
                                     key={category.id}
@@ -110,20 +180,24 @@ export default function Navbar() {
                                             : "/"
                                     }
                                     onClick={() => setMenuOpen(false)}
-                                    className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-(--muted) hover:bg-(--primary-lighter)"
+                                    className="nav-pill justify-start"
                                 >
-                                    <span className="text-lg">
+                                    <span
+                                        className="text-base"
+                                        aria-hidden="true"
+                                    >
                                         {category.icon}
                                     </span>
-
                                     <span>{category.nameBn}</span>
                                 </Link>
                             ))}
                         </nav>
-                        <AuthMenu />
+                        <div className="mt-3 border-t border-(--border) pt-3">
+                            <AuthMenu />
+                        </div>
                     </div>
                 )}
             </div>
         </header>
-    )
+    );
 }

@@ -1,47 +1,14 @@
 "use client";
-import Link from "next/link";
 import React from "react";
 import { useEffect, useState } from "react";
+import { PackageOpen, ShoppingBasket } from "lucide-react";
+import ProductCard, {
+    ProductCardData,
+    ProductCardSkeleton,
+} from "./ProductCard";
 
-type Product = {
-    id: string | number;
-    nameBn: string;
-    image: string;
-    category: string;
-    categoryNameBn: string;
-    today: number;
-    yesterday: number;
-    unit: string;
-    change: {
-        dir: string;
-        pct: number;
-    };
-};
-
-function Skeleton() {
-    return (
-        <div className="animate-pulse rounded-xl border border-(--border) bg-white px-4 py-8">
-            <div className="flex items-center gap-3">
-                <div className="h-12 w-12 shrink-0 rounded-xl bg-(--muted)" />
-                <div className="min-w-0 flex-1 space-y-2">
-                    <div className="h-4 w-3/4 rounded bg-(--muted)" />
-                    <div className="h-3 w-1/2 rounded bg-(--muted)" />
-                </div>
-            </div>
-
-            <div className="mt-3 flex items-end justify-between gap-2">
-                <div className="flex flex-col gap-2">
-                    <div className="h-3 w-20 rounded bg-(--muted)" />
-                    <div className="h-5 w-28 rounded bg-(--muted)" />
-                </div>
-
-                <div className="h-7 w-16 rounded-full bg-(--muted)" />
-            </div>
-        </div>
-    );
-}
 export default function AllProducts() {
-    const [products, setProducts] = useState<Product[]>([]);
+    const [products, setProducts] = useState<ProductCardData[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -67,95 +34,63 @@ export default function AllProducts() {
         fetchProducts();
     }, []);
 
-    if (loading) {
-        return <p className="mt-10">পণ্য লোড হচ্ছে...</p>;
-    }
-
     return (
-        <section id="products" className="mx-auto mt-10 max-w-[1500px] v">
-            <div className="mb-5 flex items-center justify-between">
-                <div className="flex flex-col gap-2">
-                    <h2 className="text-2xl font-bold text-gray-800">
-                        সব পণ্য
-                    </h2>
-                    <p className="mt-1 text-sm text-gray-500">
-                        মোট ৩৩টি পণ্য দেখানো হচ্ছে
+        <section id="products" className="container-x mt-14 scroll-mt-32">
+            <div className="section-head">
+                <div>
+                    <span className="inline-flex items-center gap-2 rounded-full bg-(--primary-lighter) px-3 py-1.5 text-xs font-bold text-(--primary)">
+                        <ShoppingBasket size={14} />
+                        সম্পূর্ণ তালিকা
+                    </span>
+                    <h2 className="section-title mt-3">সব পণ্য</h2>
+                    <p className="section-sub">
+                        {loading
+                            ? "পণ্য লোড হচ্ছে..."
+                            : `মোট ${products.length.toLocaleString("bn-BD")}টি পণ্যের আজকের দাম দেখানো হচ্ছে`}
                     </p>
                 </div>
 
-                <span className="rounded-full bg-[#e7f3eb] px-3 py-1 text-sm font-semibold text-[#0f5132]">
-                    {products.length} টি পণ্য
-                </span>
+                {!loading && (
+                    <span className="badge badge-flat hidden sm:inline-flex">
+                        <PackageOpen size={14} />
+                        {products.length.toLocaleString("bn-BD")}টি পণ্য
+                    </span>
+                )}
             </div>
+
             {loading ? (
                 <div
-                    className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                    className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                     aria-label="পণ্য লোড হচ্ছে"
                     aria-busy="true"
                 >
-                    {Array.from({ length: 6 }).map((_, index) => (
-                        <Skeleton key={index} />
+                    {Array.from({ length: 8 }).map((_, index) => (
+                        <ProductCardSkeleton key={index} />
                     ))}
                 </div>
-            ) :
-                products.length === 0 ? (
-                    <p className="py-6 text-gray-500">
+            ) : products.length === 0 ? (
+                <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
+                    <PackageOpen
+                        size={38}
+                        className="text-(--border-strong)"
+                    />
+                    <p className="font-semibold text-(--foreground)">
                         কোনো পণ্য পাওয়া যায়নি।
                     </p>
-                ) : (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {products.map((product) => (
-                            <Link key={product.id} href={`/products/${product.id}`} className="rounded-xl border border-(--border) bg-white px-4 py-8 transition-shadow hover:shadow-md cursor-pointer">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-2xl">
-                                        {product.image}
-                                    </div>
-                                    <div className="min-w-0 flex-1">
-                                        <h3 className="text-sm font-bold">
-                                            {product.nameBn}
-                                        </h3>
-                                        <p className="text-xs text-gray-700">
-                                            প্রতি {product.unit}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="mt-3 flex items-end justify-between gap-2">
-                                    <div className='flex flex-col gap-1'>
-                                        <p className="text-sm text-gray-500">
-                                            আজকের দাম
-                                        </p>
-                                        <p className="text-[15px] font-bold text-gray-900">
-                                            ৳{Number(product.today).toLocaleString("bn-BD")}{" "}
-                                            <span className="text-sm font-normal">
-                                                টাকা
-                                            </span>
-                                        </p>
-                                    </div>
-
-                                    {product.change?.dir === "up" && (
-                                        <span className="shrink-0 rounded-full bg-gray-100 px-2 py-1 text-sm font-semibold text-(--price-hike)">
-                                            ▲ {Number(product.change.pct).toLocaleString("bn-BD")}%
-                                        </span>
-                                    )}
-
-                                    {product.change?.dir === "down" && (
-                                        <span className="shrink-0 rounded-full bg-gray-100 px-2 py-1 text-sm font-semibold text-(--primary-light)">
-                                            ▼ {Number(product.change.pct).toLocaleString("bn-BD")}%
-                                        </span>
-                                    )}
-
-                                    {product.change?.dir !== "up" &&
-                                        product.change?.dir !== "down" && (
-                                            <span className="shrink-0 rounded-full bg-gray-100 px-2 py-1 text-sm font-semibold  text-gray-500">
-                                                — ০.০%
-                                            </span>
-                                        )}
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
-                )}
+                    <p className="text-sm text-(--muted)">
+                        কিছুক্ষণ পর আবার চেষ্টা করুন।
+                    </p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {products.map((product) => (
+                        <ProductCard
+                            key={product.id}
+                            product={product}
+                        />
+                    ))}
+                </div>
+            )}
         </section>
     );
 }
