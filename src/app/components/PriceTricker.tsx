@@ -1,7 +1,13 @@
 "use client";
 import React from "react";
 import { useEffect, useState } from "react";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import {
+    TrendingUp,
+    TrendingDown,
+    Minus,
+    Pause,
+    Play,
+} from "lucide-react";
 
 type Product = {
     id: number;
@@ -53,6 +59,7 @@ function TickerItem({ item }: { item: Product }) {
 
 export default function PriceTicker() {
     const [products, setProducts] = useState<Product[]>([]);
+    const [paused, setPaused] = useState(false);
 
     useEffect(() => {
         async function fetchProducts() {
@@ -73,22 +80,48 @@ export default function PriceTicker() {
     }, []);
 
     return (
-        <div className="relative overflow-hidden border-b border-(--border) bg-gradient-to-r from-(--primary-lighter) via-white to-(--accent-light)">
+        <div
+            className="ticker-shell relative overflow-hidden border-b border-(--border) bg-gradient-to-r from-(--primary-lighter) via-white to-(--accent-light)"
+            data-paused={paused ? "true" : "false"}
+        >
             <div className="edge-fade overflow-hidden">
-                <div className="flex min-w-max animate-[ticker_70s_linear_infinite] items-center gap-6 py-2.5 pr-6 hover:[animation-play-state:paused]">
-                    {[...products, ...products].map((item, index) => (
-                        <React.Fragment key={`${item.id}-${index}`}>
-                            {index > 0 && (
-                                <span
-                                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-(--border-strong)"
-                                    aria-hidden="true"
-                                />
-                            )}
-                            <TickerItem item={item} />
-                        </React.Fragment>
-                    ))}
+                <div className="ticker-track flex min-w-max animate-[ticker_70s_linear_infinite] items-center gap-6 py-2.5 pr-16 hover:[animation-play-state:paused]">
+                    {[...products, ...products].map(
+                        (item, index) => (
+                            <React.Fragment
+                                key={`${item.id}-${index}`}
+                            >
+                                {index > 0 && (
+                                    <span
+                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-(--border-strong)"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                <TickerItem item={item} />
+                            </React.Fragment>
+                        )
+                    )}
                 </div>
             </div>
+
+            <button
+                type="button"
+                onClick={() => setPaused((previous) => !previous)}
+                aria-pressed={paused}
+                aria-label={
+                    paused
+                        ? "দামের টিকার আবার চালু করুন"
+                        : "দামের টিকার থামুন"
+                }
+                title={paused ? "চালু করুন" : "থামুন"}
+                className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-(--border) bg-white/90 p-1.5 text-(--primary) shadow-sm backdrop-blur transition hover:bg-(--primary-lighter) hover:text-(--primary-dark)"
+            >
+                {paused ? (
+                    <Play size={13} fill="currentColor" />
+                ) : (
+                    <Pause size={13} fill="currentColor" />
+                )}
+            </button>
         </div>
     );
 }

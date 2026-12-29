@@ -447,6 +447,21 @@
   }
 }
 
+/* ── price ticker ──────────────────────────── *
+ * Pausing must also make the strip readable: stop the scroll, drop the
+ * edge mask and let the user scroll through every price by hand.        */
+.ticker-shell[data-paused="true"] .ticker-track {
+  animation: none !important;
+  transform: none !important;
+}
+
+.ticker-shell[data-paused="true"] .edge-fade {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -455,5 +470,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* The price ticker is this page's core information stream, so it keeps
+     scrolling (it has an explicit pause/play control). Specificity 0,1,0
+     beats the `*` selector above — both are !important, so this wins. */
+  .ticker-track {
+    animation-duration: 70s !important;
+    animation-iteration-count: infinite !important;
   }
 }
